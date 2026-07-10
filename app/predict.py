@@ -1,7 +1,7 @@
 import os
 import json
 from tensorflow import keras
-from tensorflow.keras.layers import BatchNormalization
+from tensorflow.keras.layers import BatchNormalization, Dense
 import numpy as np
 from PIL import Image
 from tensorflow.keras.utils import load_img, img_to_array
@@ -12,6 +12,12 @@ class CompatBatchNormalization(BatchNormalization):
         kwargs.pop('renorm', None)
         kwargs.pop('renorm_clipping', None)
         kwargs.pop('renorm_momentum', None)
+        super().__init__(**kwargs)
+
+
+class CompatDense(Dense):
+    def __init__(self, **kwargs):
+        kwargs.pop('quantization_config', None)
         super().__init__(**kwargs)
 
 
@@ -38,7 +44,10 @@ def get_model():
         if model_path is None:
             raise FileNotFoundError('No model file found in app/ml_model')
 
-        custom_objects = {'BatchNormalization': CompatBatchNormalization}
+        custom_objects = {
+            'BatchNormalization': CompatBatchNormalization,
+            'Dense': CompatDense
+        }
 
         try:
             if model_path.endswith('.h5'):

@@ -57,8 +57,25 @@ def index(request):
             disease.prediction = prediction["disease"]
             disease.save()
 
+            image_data = None
+            try:
+                with disease.image.open('rb') as f:
+                    ext = disease.image.name.split('.')[-1].lower()
+                    mime = 'png' if ext == 'png' else 'jpeg'
+                    image_data = f"data:image/{mime};base64,{base64.b64encode(f.read()).decode()}"
+            except Exception:
+                try:
+                    image_path = disease.image.path
+                    with open(image_path, 'rb') as f:
+                        ext = disease.image.name.split('.')[-1].lower()
+                        mime = 'png' if ext == 'png' else 'jpeg'
+                        image_data = f"data:image/{mime};base64,{base64.b64encode(f.read()).decode()}"
+                except Exception:
+                    image_data = None
+
             results.append({
                 "image_url": disease.image.url,
+                "image_data": image_data,
                 "disease": prediction["disease"],
                 "confidence": prediction["confidence"],
                 "cause": prediction["cause"],

@@ -264,7 +264,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     <div class="result-card">
 
-        <img src="{{ result.image_url }}" width="250">
+        {% if result.image_data %}
+            <img src="{{ result.image_data }}" width="250">
+        {% else %}
+            <img src="{{ result.image_url }}" width="250">
+        {% endif %}
 
         <h3 style="font-size:20px; word-break:break-word;">
             {{ result.disease }}
